@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gentamicin TDM Calculator</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #2563eb;
+            --success: #16a34a;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-top: 0;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.825rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #475569;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-calc { background-color: var(--secondary); color: white; }
+        .btn-copy { background-color: var(--success); color: white; }
+        button:hover { opacity: 0.9; }
+
+        .output-box {
+            margin-top: 25px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 25px;
+            font-family: 'Times New Roman', Times, Georgia, serif;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #0f172a;
+        }
+
+        .output-box sup {
+            font-size: 0.75em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            top: -0.5em;
+        }
+
+        .output-box sub {
+            font-size: 0.75em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.25em;
+        }
+
+        .toast {
+            display: none;
+            padding: 10px;
+            background-color: #dcfce7;
+            color: #14532d;
+            border-radius: 6px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gentamicin TDM Calculator (Step-by-Step Worksheet)</h1>
+
+    <!-- SECTION 1: PATIENT & DOSE -->
+    <div class="section-title">1. Patient & Regimen</div>
+    <div class="grid">
+        <div class="form-group">
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" step="0.01" value="">
+        </div>
+        <div class="form-group">
+            <label for="dose">Current Dose (mg)</label>
+            <input type="number" id="dose" step="0.1" value="">
+        </div>
+        <div class="form-group">
+            <label for="interval">Dosing Interval / Frequency (hr)</label>
+            <input type="number" id="interval" value="" placeholder="24 for OD">
+        </div>
+    </div>
+
+    <!-- SECTION 2: LAB LEVELS & EVENT TIMES -->
+    <div class="section-title">2. Lab Levels & Event Times</div>
+    <div class="grid">
+        <div class="form-group">
+            <label for="cpre">Pre-dose Level Cpre (mcg/mL)</label>
+            <input type="number" id="cpre" step="0.01" value="">
+        </div>
+        <div class="form-group">
+            <label for="cpost">Post-dose Level Cpost (mcg/mL)</label>
+            <input type="number" id="cpost" step="0.01" value="">
+        </div>
+    </div>
+
+    <div class="grid" style="margin-top: 15px;">
+        <div class="form-group">
+            <label for="preTime">1. Time Pre-sample Taken</label>
+            <input type="time" id="preTime" value="">
+        </div>
+        <div class="form-group">
+            <label for="lastDoseTime">2. Time of Last Dose Given</label>
+            <input type="time" id="lastDoseTime" value="">
+        </div>
+        <div class="form-group">
+            <label for="postTime">3. Time Post-sample Taken</label>
+            <input type="time" id="postTime" value="">
+        </div>
+    </div>
+
+    <!-- SECTION 3: DOSE ADJUSTMENT SETTINGS -->
+    <div class="section-title">3. New Dose Settings</div>
+    <div class="grid">
+        <div class="form-group">
+            <label for="doseAdjustmentType">Adjustment Mode</label>
+            <select id="doseAdjustmentType" onchange="toggleManualDose()">
+                <option value="auto">Auto Apply (+/- 0.5 to 1.0 mg/kg Rule)</option>
+                <option value="manual">Manual Custom Whole Integer Dose (mg)</option>
+            </select>
+        </div>
+        <div class="form-group" id="manualDoseGroup" style="display:none;">
+            <label for="manualDose">Custom New Dose (mg)</label>
+            <input type="number" id="manualDose" step="1" placeholder="e.g. 14">
+        </div>
+        <div class="form-group">
+            <label for="targetThreshold">Non-Toxic Threshold Cx (mcg/mL)</label>
+            <input type="number" id="targetThreshold" step="0.1" value="0.8">
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-calc" onclick="calculateTDM()">Calculate Step-by-Step</button>
+        <button class="btn-copy" onclick="copyToClipboard()">Copy to Worksheet</button>
+    </div>
+
+    <div id="toast" class="toast">Copied to clipboard! Ready to paste into worksheet.</div>
+
+    <div class="output-box" id="output">
+        Click "Calculate Step-by-Step" to generate complete worksheet text...
+    </div>
+</div>
+
+<script>
+function toggleManualDose() {
+    const mode = document.getElementById('doseAdjustmentType').value;
+    document.getElementById('manualDoseGroup').style.display = (mode === 'manual') ? 'flex' : 'none';
+}
+
+function parseTimeToHours(timeStr) {
+    if(!timeStr) return 0;
+    const parts = timeStr.split(':');
+    return parseInt(parts[0]) + (parseInt(parts[1]) / 60);
+}
+
+function formatRoundedClockTime12(decimalHours) {
+    let roundedHr = Math.round(decimalHours * 2) / 2;
+    roundedHr = (roundedHr + 24) % 24;
+
+    let hrs = Math.floor(roundedHr);
+    let mins = (roundedHr % 1 === 0.5) ? 30 : 0;
+
+    const period = hrs >= 12 ? 'PM' : 'AM';
+    let displayHrs = hrs % 12;
+    if (displayHrs === 0) displayHrs = 12;
+
+    const mm = mins.toString().padStart(2, '0');
+    const hh = displayHrs.toString().padStart(2, '0');
+
+    return { formattedStr: `${hh}:${mm} ${period}`, rawRoundedHr: roundedHr };
+}
+
+function calculateTDM() {
+    // 1. Inputs
+    const W = parseFloat(document.getElementById('weight').value);
+    const D = parseFloat(document.getElementById('dose').value);
+    const tau = parseFloat(document.getElementById('interval').value);
+    const Cpre = parseFloat(document.getElementById('cpre').value);
+    const Cpost = parseFloat(document.getElementById('cpost').value);
+    const Cx = parseFloat(document.getElementById('targetThreshold').value) || 0.8;
+
+    // Time calculations
+    const tPre = parseTimeToHours(document.getElementById('preTime').value);
+    const tLastDose = parseTimeToHours(document.getElementById('lastDoseTime').value);
+    const tPost = parseTimeToHours(document.getElementById('postTime').value);
+
+    // Duration between pre and post samples
+    let preToPostDuration = tPost - tPre;
+    if (preToPostDuration <= 0) preToPostDuration += 24;
+
+    // t1 = Duration between Last Dose and Post Sample Taken (14:00 to 14:30 = 0.5 hr)
+    let t1 = tPost - tLastDose;
+    if (t1 < 0) t1 += 24;
+
+    // STEP 1: Dose in mg/kg
+    const currentMgKg = D / W;
+
+    // STEP 2: Ke calculation
+    const keDenom = tau - preToPostDuration;
+    const ke = (Math.log(Cpost) - Math.log(Cpre)) / keDenom;
+
+    // STEP 3: T1/2
+    const thalf = 0.693 / ke;
+
+    // STEP 4: Cmax & Cmin
+    const Cmax = Cpost * Math.exp(ke * t1);
+    const Cmin = Cmax * Math.exp(-ke * tau);
+
+    // Assessment & Stop Rule Check
+    let isWithinRange = false;
+    let assessment = "";
+    let isIncrease = false;
+    let isDecrease = false;
+
+    if (Cmin >= 1.0) {
+        assessment = "C<sub>min</sub> ≥ 1.0 mcg/mL: High trough level (toxic). Hold/extend dose.";
+    } else if (Cmax < 5.0) {
+        assessment = "C<sub>max</sub> < 5.0 mcg/mL: Sub-therapeutic peak. Increase dose by +0.5 to +1.0 mg/kg.";
+        isIncrease = true;
+    } else if (Cmax > 12.0) {
+        assessment = "C<sub>max</sub> > 12.0 mcg/mL: Peak too high. Reduce dose by -0.5 to -1.0 mg/kg.";
+        isDecrease = true;
+    } else {
+        assessment = "Levels are WITHIN therapeutic target range (C<sub>max</sub>: 5–12 mcg/mL, C<sub>min</sub>: < 1.0 mcg/mL).";
+        isWithinRange = true;
+    }
+
+    // STEP 5: Volume of Distribution (Vd)
+    const Vd = D / (Cmax * (1 - Math.exp(-ke * tau)));
+
+    // OUTPUT GENERATION USING PHYSICAL MATH NOTATION
+    let html = "";
+    html += `<b>1. Dose in mg/kg:</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= ${D} mg / ${W} kg = <b>${currentMgKg.toFixed(2)} mg/kg</b><br><br>`;
+
+    html += `<b>2. Elimination Rate Constant (k<sub>e</sub>):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= [ln(C<sub>post</sub>) - ln(C<sub>pre</sub>)] / [Dosing Interval - Duration(pre & post)]<br>`;
+    html += `&nbsp;&nbsp;&nbsp;= [ln(${Cpost}) - ln(${Cpre})] / [${tau} hr - ${preToPostDuration.toFixed(2)} hr]<br>`;
+    html += `&nbsp;&nbsp;&nbsp;= <b>${ke.toFixed(4)} hr<sup>-1</sup></b><br><br>`;
+
+    html += `<b>3. Half-Life (t<sub>1/2</sub>):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= 0.693 / k<sub>e</sub> = 0.693 / ${ke.toFixed(4)} = <b>${thalf.toFixed(2)} hours</b><br><br>`;
+
+    html += `<b>4. Peak (C<sub>max</sub>) & Trough (C<sub>min</sub>):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;• t<sub>1</sub> (duration from Last Dose to Post Sample) = ${t1.toFixed(2)} hr<br>`;
+    html += `&nbsp;&nbsp;&nbsp;• C<sub>max</sub> = C<sub>post</sub> × e<sup>(k<sub>e</sub> × t<sub>1</sub>)</sup> = ${Cpost} × e<sup>(${ke.toFixed(4)} × ${t1.toFixed(2)})</sup> = <b>${Cmax.toFixed(2)} mcg/mL</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;• C<sub>min</sub> = C<sub>max</sub> × e<sup>(-k<sub>e</sub> × τ)</sup> = ${Cmax.toFixed(2)} × e<sup>(-${ke.toFixed(4)} × ${tau})</sup> = <b>${Cmin.toFixed(2)} mcg/mL</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;• Target Range: C<sub>max</sub>: 5–12 mcg/mL | C<sub>min</sub>: < 1.0 mcg/mL<br>`;
+    html += `&nbsp;&nbsp;&nbsp;• Assessment: ${assessment}<br><br>`;
+
+    html += `<b>5. Volume of Distribution (V<sub>d</sub>):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= Current Dose / [C<sub>max</sub> × (1 - e<sup>-k<sub>e</sub> × τ</sup>)]<br>`;
+    html += `&nbsp;&nbsp;&nbsp;= ${D} / [${Cmax.toFixed(2)} × (1 - e<sup>(-${ke.toFixed(4)} × ${tau})</sup>)] = <b>${Vd.toFixed(2)} L</b><br><br>`;
+
+    // IF WITHIN RANGE: STOP FURTHER CALCULATIONS
+    if (isWithinRange) {
+        html += `<hr style="border: 1px dashed #cbd5e1; margin: 15px 0;">`;
+        html += `<b>CONCLUSION:</b> Current dose (${D} mg every ${tau} hours) achieves therapeutic levels.<br>`;
+        html += `No dose adjustment or further calculation required. Continue current regimen.<br>`;
+        html += `<b>Next TDM:</b> Repeat serum levels as clinically indicated.`;
+        document.getElementById('output').innerHTML = html;
+        return;
+    }
+
+    // STEP 6 & 7: Whole Integer Adjustment Logic (+0.5 to +1.0 mg/kg rule)
+    const minRate = isIncrease ? (currentMgKg + 0.5) : (isDecrease ? (currentMgKg - 1.0) : currentMgKg);
+    const maxRate = isIncrease ? (currentMgKg + 1.0) : (isDecrease ? (currentMgKg - 0.5) : currentMgKg);
+
+    const minMg = minRate * W;
+    const maxMg = maxRate * W;
+
+    let suggestedDoseMg = 0;
+    const adjustmentMode = document.getElementById('doseAdjustmentType').value;
+
+    if (adjustmentMode === 'manual') {
+        suggestedDoseMg = parseInt(document.getElementById('manualDose').value) || Math.round((minMg + maxMg) / 2);
+    } else {
+        let bestCandidate = Math.ceil(minMg); 
+        if (bestCandidate > maxMg) bestCandidate = Math.floor(minMg);
+
+        const testCmax = bestCandidate / (Vd * (1 - Math.exp(-ke * tau)));
+        if (testCmax <= 12.0) {
+            suggestedDoseMg = bestCandidate;
+        } else {
+            suggestedDoseMg = Math.floor(minMg);
+        }
+    }
+
+    const finalEffectiveMgKg = suggestedDoseMg / W;
+
+    // STEP 8: Cmax for new dose
+    const newCmax = suggestedDoseMg / (Vd * (1 - Math.exp(-ke * tau)));
+
+    // STEP 9: Cmin for new dose
+    const newCmin = newCmax * Math.exp(-ke * tau);
+
+    // STEP 10: When to start new dose
+    const hoursToWait = (Math.log(Cpost) - Math.log(Cx)) / ke;
+
+    // Clock calculation for Step 10
+    let rawRestartClockHr = (tPost + hoursToWait) % 24;
+    let timeObj = formatRoundedClockTime12(rawRestartClockHr);
+    let restartTimeStr = timeObj.formattedStr;
+    let timingNote = "";
+
+    // Midnight Avoidance Logic (If rounded time is 12:00 AM)
+    if (timeObj.rawRoundedHr === 0) {
+        restartTimeStr = "11:30 PM";
+        timingNote = "<br>&nbsp;&nbsp;&nbsp;<i>* NOTE: Calculated time falls at 12:00 AM (midnight). Shifted to 11:30 PM (or 11:00 PM) to avoid midnight administration.</i>";
+    }
+
+    html += `<b>6 & 7. Dose Adjustment & Suggestion:</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;• Allowed Rate Window (+0.5 to +1.0 mg/kg): ${minRate.toFixed(2)} mg/kg to ${maxRate.toFixed(2)} mg/kg (${minMg.toFixed(2)} mg to ${maxMg.toFixed(2)} mg)<br>`;
+    html += `&nbsp;&nbsp;&nbsp;• Selected Whole Integer Dose: <b>${suggestedDoseMg} mg every ${tau} hours (${finalEffectiveMgKg.toFixed(2)} mg/kg)</b><br><br>`;
+
+    html += `<b>8. Predicted C<sub>max</sub> for New Dose (${suggestedDoseMg} mg):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= New Dose / [V<sub>d</sub> × (1 - e<sup>-k<sub>e</sub> × τ</sup>)]<br>`;
+    html += `&nbsp;&nbsp;&nbsp;= ${suggestedDoseMg} / [${Vd.toFixed(2)} × (1 - e<sup>(-${ke.toFixed(4)} × ${tau})</sup>)] = <b>${newCmax.toFixed(2)} mcg/mL</b><br><br>`;
+
+    html += `<b>9. Predicted C<sub>min</sub> for New Dose (${suggestedDoseMg} mg):</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= C<sub>max, new</sub> × e<sup>-k<sub>e</sub> × τ</sup> = ${newCmax.toFixed(2)} × e<sup>(-${ke.toFixed(4)} × ${tau})</sup> = <b>${newCmin.toFixed(2)} mcg/mL</b><br><br>`;
+
+    html += `<b>10. When to Start New Dose:</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;= [ln(C<sub>post</sub>) - ln(C<sub>x</sub>)] / k<sub>e</sub> = [ln(${Cpost}) - ln(${Cx})] / ${ke.toFixed(4)} = <b>${hoursToWait.toFixed(2)} hours after post-sample</b><br>`;
+    html += `&nbsp;&nbsp;&nbsp;• Recommended Resume Time: <b>${restartTimeStr}</b>${timingNote}`;
+
+    document.getElementById('output').innerHTML = html;
+}
+
+async function copyToClipboard() {
+    const outputEl = document.getElementById('output');
+    const htmlContent = outputEl.innerHTML;
+    const textContent = outputEl.innerText;
+
+    try {
+        const blobHtml = new Blob([htmlContent], { type: 'text/html' });
+        const blobText = new Blob([textContent], { type: 'text/plain' });
+        const data = [new ClipboardItem({
+            'text/html': blobHtml,
+            'text/plain': blobText
+        })];
+        await navigator.clipboard.write(data);
+    } catch (err) {
+        navigator.clipboard.writeText(textContent);
+    }
+
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2500);
+}
+</script>
+
+</body>
+</html>
